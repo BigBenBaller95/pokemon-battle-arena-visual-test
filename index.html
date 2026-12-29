@@ -40,16 +40,16 @@ main{max-width:1100px;margin:auto;padding:12px}.intro h1{font-size:clamp(21px,4v
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const DATA=[
- {name:"Pikachu",team:"Red",url:"./assets/models/Pikachu.glb",page:"",x:-3.677,z:-2.263,yaw:1.5708,scale:0.60},
- {name:"Charizard",team:"Red",url:"./assets/models/Charizard.glb",page:"",x:-2.192,z:-0.778,yaw:1.5708,scale:1.50},
+ {name:"Pikachu",team:"Red",url:"./assets/models/Pikachu.glb",page:"",x:-4.243,z:-2.828,yaw:1.5708,scale:0.60},
+ {name:"Charizard",team:"Red",url:"./assets/models/Charizard.glb",page:"",x:-2.475,z:-1.061,yaw:1.5708,scale:1.50},
  {name:"Snorlax",team:"Red",url:"./assets/models/Snorlax.glb",page:"",x:-0.707,z:0.707,yaw:1.5708,scale:1.15},
- {name:"Machamp",team:"Red",url:"./assets/models/Machamp.glb",page:"",x:0.778,z:2.192,yaw:1.5708,scale:0.70},
- {name:"Articuno",team:"Red",url:"./assets/models/Articuno.glb",page:"",x:2.263,z:3.677,yaw:1.5708,scale:0.40},
- {name:"Pikachu",team:"Blue",url:"./assets/models/Pikachu.glb",page:"",x:-1.909,z:-4.031,yaw:4.7124,scale:0.60},
- {name:"Charizard",team:"Blue",url:"./assets/models/Charizard.glb",page:"",x:-0.424,z:-2.546,yaw:4.7124,scale:1.50},
- {name:"Snorlax",team:"Blue",url:"./assets/models/Snorlax.glb",page:"",x:1.061,z:-1.061,yaw:4.7124,scale:1.15},
- {name:"Machamp",team:"Blue",url:"./assets/models/Machamp.glb",page:"",x:2.546,z:0.424,yaw:4.7124,scale:0.70},
- {name:"Articuno",team:"Blue",url:"./assets/models/Articuno.glb",page:"",x:4.031,z:1.909,yaw:4.7124,scale:0.40}], arena=document.getElementById('arena'),canvas=document.getElementById('render'),status=document.getElementById('status');
+ {name:"Machamp",team:"Red",url:"./assets/models/Machamp.glb",page:"",x:1.061,z:2.475,yaw:1.5708,scale:0.70},
+ {name:"Articuno",team:"Red",url:"./assets/models/Articuno.glb",page:"",x:2.828,z:4.243,yaw:1.5708,scale:0.45},
+ {name:"Pikachu",team:"Blue",url:"./assets/models/Pikachu.glb",page:"",x:-1.768,z:-3.803,yaw:4.7124,scale:0.60},
+ {name:"Charizard",team:"Blue",url:"./assets/models/Charizard.glb",page:"",x:0.000,z:-2.036,yaw:4.7124,scale:1.50},
+ {name:"Snorlax",team:"Blue",url:"./assets/models/Snorlax.glb",page:"",x:1.768,z:-0.268,yaw:4.7124,scale:1.15},
+ {name:"Machamp",team:"Blue",url:"./assets/models/Machamp.glb",page:"",x:3.536,z:1.500,yaw:4.7124,scale:0.70},
+ {name:"Articuno",team:"Blue",url:"./assets/models/Articuno.glb",page:"",x:5.303,z:3.268,yaw:4.7124,scale:0.45}], arena=document.getElementById('arena'),canvas=document.getElementById('render'),status=document.getElementById('status');
 let renderer,scene,camera,clock,entries=[],paused=false;
 try{
  renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(0x000000,0);
