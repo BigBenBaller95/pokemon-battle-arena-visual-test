@@ -49,7 +49,7 @@ const DATA=[
  {name:"Charizard",team:"Blue",url:"./assets/models/Charizard.glb",page:"",x:-0.424,z:-2.546,yaw:4.7124,scale:1.50},
  {name:"Snorlax",team:"Blue",url:"./assets/models/Snorlax.glb",page:"",x:1.061,z:-1.061,yaw:4.7124,scale:1.15},
  {name:"Machamp",team:"Blue",url:"./assets/models/Machamp.glb",page:"",x:2.546,z:0.424,yaw:4.7124,scale:0.70},
- {name:"Articuno",team:"Blue",url:"./assets/models/Articuno.glb",page:"",x:4.031,z:1.909,yaw:4.7124,scale:0.40}],, arena=document.getElementById('arena'),canvas=document.getElementById('render'),status=document.getElementById('status');
+ {name:"Articuno",team:"Blue",url:"./assets/models/Articuno.glb",page:"",x:4.031,z:1.909,yaw:4.7124,scale:0.40}], arena=document.getElementById('arena'),canvas=document.getElementById('render'),status=document.getElementById('status');
 let renderer,scene,camera,clock,entries=[],paused=false;
 try{
  renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(0x000000,0);
