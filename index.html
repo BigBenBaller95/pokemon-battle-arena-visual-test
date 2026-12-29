@@ -40,16 +40,16 @@ main{max-width:1100px;margin:auto;padding:12px}.intro h1{font-size:clamp(21px,4v
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const DATA=[
- {name:"Pikachu",team:"Red",url:"./assets/models/Pikachu.glb",page:"",x:-4.243,z:-2.828,yaw:1.5708,scale:0.60},
- {name:"Charizard",team:"Red",url:"./assets/models/Charizard.glb",page:"",x:-2.475,z:-1.061,yaw:1.5708,scale:1.50},
- {name:"Snorlax",team:"Red",url:"./assets/models/Snorlax.glb",page:"",x:-0.707,z:0.707,yaw:1.5708,scale:1.15},
- {name:"Machamp",team:"Red",url:"./assets/models/Machamp.glb",page:"",x:1.061,z:2.475,yaw:1.5708,scale:0.70},
- {name:"Articuno",team:"Red",url:"./assets/models/Articuno.glb",page:"",x:2.828,z:4.243,yaw:1.5708,scale:0.45},
- {name:"Pikachu",team:"Blue",url:"./assets/models/Pikachu.glb",page:"",x:-1.768,z:-3.803,yaw:4.7124,scale:0.60},
- {name:"Charizard",team:"Blue",url:"./assets/models/Charizard.glb",page:"",x:0.000,z:-2.036,yaw:4.7124,scale:1.50},
- {name:"Snorlax",team:"Blue",url:"./assets/models/Snorlax.glb",page:"",x:1.768,z:-0.268,yaw:4.7124,scale:1.15},
- {name:"Machamp",team:"Blue",url:"./assets/models/Machamp.glb",page:"",x:3.536,z:1.500,yaw:4.7124,scale:0.70},
- {name:"Articuno",team:"Blue",url:"./assets/models/Articuno.glb",page:"",x:5.303,z:3.268,yaw:4.7124,scale:0.45}], arena=document.getElementById('arena'),canvas=document.getElementById('render'),status=document.getElementById('status');
+ {name:"Pikachu",team:"Red",url:"./assets/models/Pikachu.glb",page:"",x:-4.035,z:-3.117,yaw:1.3908,scale:0.60},
+ {name:"Charizard",team:"Red",url:"./assets/models/Charizard.glb",page:"",x:-2.559,z:-1.419,yaw:1.3908,scale:1.50},
+ {name:"Snorlax",team:"Red",url:"./assets/models/Snorlax.glb",page:"",x:-1.083,z:0.279,yaw:1.3908,scale:1.15},
+ {name:"Machamp",team:"Red",url:"./assets/models/Machamp.glb",page:"",x:0.393,z:1.977,yaw:1.3908,scale:0.75},
+ {name:"Articuno",team:"Red",url:"./assets/models/Articuno.glb",page:"",x:1.870,z:3.675,yaw:1.3908,scale:0.45},
+ {name:"Pikachu",team:"Blue",url:"./assets/models/Pikachu.glb",page:"",x:-0.471,z:-3.405,yaw:4.5324,scale:0.60},
+ {name:"Charizard",team:"Blue",url:"./assets/models/Charizard.glb",page:"",x:1.005,z:-1.707,yaw:4.5324,scale:1.50},
+ {name:"Snorlax",team:"Blue",url:"./assets/models/Snorlax.glb",page:"",x:2.482,z:-0.009,yaw:4.5324,scale:1.15},
+ {name:"Machamp",team:"Blue",url:"./assets/models/Machamp.glb",page:"",x:3.958,z:1.689,yaw:4.5324,scale:0.75},
+ {name:"Articuno",team:"Blue",url:"./assets/models/Articuno.glb",page:"",x:5.434,z:3.387,yaw:4.5324,scale:0.45}], arena=document.getElementById('arena'),canvas=document.getElementById('render'),status=document.getElementById('status');
 let renderer,scene,camera,clock,entries=[],paused=false;
 try{
  renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(0x000000,0);
@@ -62,7 +62,8 @@ try{
  const loader=new GLTFLoader();
  canvas.addEventListener('webglcontextlost',ev=>{ev.preventDefault();paused=true;status.textContent='The browser temporarily lost the 3D graphics context. Try reloading the page; the arena artwork remains available.';});
  canvas.addEventListener('webglcontextrestored',()=>{status.textContent='Graphics context restored. Reload if any models remain missing.';});
- function fit(root,m){const b=new THREE.Box3().setFromObject(root),s=b.getSize(new THREE.Vector3());const max=Math.max(s.x,s.y,s.z);root.scale.setScalar((1.85/max)*(m.scale||1));const b2=new THREE.Box3().setFromObject(root);root.position.y-=b2.min.y;return root}
+ function fit(root,m){const b=new THREE.Box3().setFromObject(root),s=b.getSize(new THREE.Vector3());const max=Math.max(s.x,s.y,s.z);const depthFactor=THREE.MathUtils.clamp(0.88 + (m.z * 0.035), 0.72, 1.12);
+root.scale.setScalar((1.85/max)*(m.scale||1)*depthFactor);const b2=new THREE.Box3().setFromObject(root);root.position.y-=b2.min.y;return root}
  function cardFor(e){const d=document.createElement('article');d.className='card';d.innerHTML=`<h2>${e.name} · ${e.team}</h2><small>${e.clips.length} embedded animations · model loaded</small><select aria-label="${e.name} animation"></select>`;const sel=d.querySelector('select');e.clips.forEach((n,i)=>{const o=document.createElement('option');o.value=i;o.textContent=n;sel.appendChild(o)});sel.onchange=()=>play(e,+sel.value);document.getElementById('cards').appendChild(d);e.select=sel}
  function play(e,i){if(!e.mixer||!e.gltf.animations[i])return;e.mixer.stopAllAction();e.action=e.mixer.clipAction(e.gltf.animations[i]);e.action.reset().play();e.select.value=String(i)}
  async function load(m){const e={name:m.name,team:m.team,clips:[]};entries.push(e);try{let gltf,lastError;
