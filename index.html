@@ -43,13 +43,13 @@ const DATA=[
  {name:"Pikachu",team:"Red",url:"./assets/models/Pikachu.glb",page:"",x:-4.035,z:-3.117,yaw:2.1762,scale:0.60},
  {name:"Charizard",team:"Red",url:"./assets/models/Charizard.glb",page:"",x:-3.229,z:-2.256,yaw:2.1762,scale:1.50},
  {name:"Snorlax",team:"Red",url:"./assets/models/Snorlax.glb",page:"",x:-1.441,z:-0.151,yaw:2.1762,scale:1.15},
- {name:"Machamp",team:"Red",url:"./assets/models/Machamp.glb",page:"",x:0.893,z:2.777,yaw:2.1762,scale:0.827},
- {name:"Articuno",team:"Red",url:"./assets/models/Articuno.glb",page:"",x:2.670,z:4.875,yaw:2.1762,scale:0.45},
- {name:"Pikachu",team:"Blue",url:"./assets/models/Pikachu.glb",page:"",x:-0.471,z:-3.405,yaw:5.3178,scale:0.60},
- {name:"Charizard",team:"Blue",url:"./assets/models/Charizard.glb",page:"",x:0.711,z:-2.857,yaw:5.3178,scale:1.50},
- {name:"Snorlax",team:"Blue",url:"./assets/models/Snorlax.glb",page:"",x:2.812,z:-0.468,yaw:5.3178,scale:1.15},
- {name:"Machamp",team:"Blue",url:"./assets/models/Machamp.glb",page:"",x:4.408,z:1.939,yaw:5.3178,scale:0.827},
- {name:"Articuno",team:"Blue",url:"./assets/models/Articuno.glb",page:"",x:5.884,z:3.687,yaw:5.3178,scale:0.45}], arena=document.getElementById('arena'),canvas=document.getElementById('render'),status=document.getElementById('status');
+ {name:"Machamp",team:"Red",url:"./assets/models/Machamp.glb",page:"",x:0.426,z:2.191,yaw:2.1762,scale:0.827},
+ {name:"Articuno",team:"Red",url:"./assets/models/Articuno.glb",page:"",x:2.670,z:4.875,yaw:2.1762,scale:0.4275},
+ {name:"Pikachu",team:"Blue",url:"./assets/models/Pikachu.glb",page:"",x:-0.121,z:-3.855,yaw:5.3178,scale:0.60},
+ {name:"Charizard",team:"Blue",url:"./assets/models/Charizard.glb",page:"",x:1.561,z:-3.307,yaw:5.3178,scale:1.50},
+ {name:"Snorlax",team:"Blue",url:"./assets/models/Snorlax.glb",page:"",x:4.162,z:-0.968,yaw:5.3178,scale:1.15},
+ {name:"Machamp",team:"Blue",url:"./assets/models/Machamp.glb",page:"",x:6.058,z:1.389,yaw:5.3178,scale:0.827},
+ {name:"Articuno",team:"Blue",url:"./assets/models/Articuno.glb",page:"",x:7.134,z:3.937,yaw:5.3178,scale:0.4275}], arena=document.getElementById('arena'),canvas=document.getElementById('render'),status=document.getElementById('status');
 let renderer,scene,camera,clock,entries=[],paused=false;
 try{
  renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(0x000000,0);
