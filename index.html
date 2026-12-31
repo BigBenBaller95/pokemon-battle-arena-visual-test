@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pokémon Battle Arena — Stadium Background Experiment v2.7</title>
+<title>Pokémon Battle Arena — Stadium Background Experiment v2.6</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#081521;color:#f4f7fa;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
 header{padding:13px 16px;background:#091521;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -54,7 +54,7 @@ const DATA=[
 let renderer,scene,camera,clock,entries=[],paused=false;
 // Shared transform for the complete 5v5 formation. Individual Pokémon transforms remain unchanged.
 const formationGroup=new THREE.Group();
-// v2.7: expand team spacing and shift the formation further left.
+// v2.6: restore full model scale and spread the formation across the pitch.
 // The group translation remains shared; small individual x adjustments keep
 // Pikachu near the centre-line alignment and move both Articuno further left.
 formationGroup.scale.setScalar(1.0);
@@ -75,6 +75,22 @@ for (const team of ["Red","Blue"]) {
 }
 // Move Articuno about half a model-scale unit toward the front of the pitch.
 DATA.filter(m=>m.name==="Articuno").forEach(m=>{m.z+=0.5;});
+// v2.8: rotate each team's line clockwise around its Snorlax anchor.
+// This swings Pikachu toward the right and Articuno toward the left.
+const teamLineRotation=THREE.MathUtils.degToRad(17);
+for (const team of ["Red","Blue"]) {
+ const pivot=DATA.find(m=>m.team===team && m.name==="Snorlax");
+ const px=pivot.x, pz=pivot.z, c=Math.cos(teamLineRotation), sn=Math.sin(teamLineRotation);
+ for (const m of DATA.filter(m=>m.team===team)) {
+  const dx=m.x-px, dz=m.z-pz;
+  m.x=px+dx*c-dz*sn;
+  m.z=pz+dx*sn+dz*c;
+ }
+ const pikachu=DATA.find(m=>m.team===team && m.name==="Pikachu");
+ const charizard=DATA.find(m=>m.team===team && m.name==="Charizard");
+ pikachu.x+=(charizard.x-pikachu.x)*0.20;
+ pikachu.z+=(charizard.z-pikachu.z)*0.20;
+}
 window.addEventListener('error',event=>{status.innerHTML='<strong>JavaScript error:</strong> '+(event.message||'Unknown browser error');});
 window.addEventListener('unhandledrejection',event=>{status.innerHTML='<strong>Loading error:</strong> '+(event.reason?.message||String(event.reason));});
 try{
