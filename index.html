@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pokémon Battle Arena — Stadium Background Experiment v2.3</title>
+<title>Pokémon Battle Arena — Stadium Background Experiment v2.6</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#081521;color:#f4f7fa;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
 header{padding:13px 16px;background:#091521;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -54,10 +54,15 @@ const DATA=[
 let renderer,scene,camera,clock,entries=[],paused=false;
 // Shared transform for the complete 5v5 formation. Individual Pokémon transforms remain unchanged.
 const formationGroup=new THREE.Group();
-// v2.5: reposition and tighten the complete formation as one unit to better
-// occupy the user-marked central field area. Individual Pokémon transforms stay unchanged.
-formationGroup.scale.setScalar(0.78);
+// v2.6: restore full model scale and spread the formation across the pitch.
+// The group translation remains shared; small individual x adjustments keep
+// Pikachu near the centre-line alignment and move both Articuno further left.
+formationGroup.scale.setScalar(1.0);
 formationGroup.position.set(-0.65,0,0.15);
+DATA.forEach(m=>{
+ if(m.name==="Pikachu") m.x+=0.65;
+ if(m.name==="Articuno") m.x-=1.15;
+});
 window.addEventListener('error',event=>{status.innerHTML='<strong>JavaScript error:</strong> '+(event.message||'Unknown browser error');});
 window.addEventListener('unhandledrejection',event=>{status.innerHTML='<strong>Loading error:</strong> '+(event.reason?.message||String(event.reason));});
 try{
