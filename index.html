@@ -54,6 +54,10 @@ const DATA=[
 let renderer,scene,camera,clock,entries=[],paused=false;
 // Shared transform for the complete 5v5 formation. Individual Pokémon transforms remain unchanged.
 const formationGroup=new THREE.Group();
+// v2.5: reposition and tighten the complete formation as one unit to better
+// occupy the user-marked central field area. Individual Pokémon transforms stay unchanged.
+formationGroup.scale.setScalar(0.78);
+formationGroup.position.set(-0.65,0,0.15);
 window.addEventListener('error',event=>{status.innerHTML='<strong>JavaScript error:</strong> '+(event.message||'Unknown browser error');});
 window.addEventListener('unhandledrejection',event=>{status.innerHTML='<strong>Loading error:</strong> '+(event.reason?.message||String(event.reason));});
 try{
