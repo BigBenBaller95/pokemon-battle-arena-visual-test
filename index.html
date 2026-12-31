@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pokémon Battle Arena — Stadium Background Experiment v2.6</title>
+<title>Pokémon Battle Arena — Stadium Background Experiment v2.7</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#081521;color:#f4f7fa;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
 header{padding:13px 16px;background:#091521;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -54,15 +54,27 @@ const DATA=[
 let renderer,scene,camera,clock,entries=[],paused=false;
 // Shared transform for the complete 5v5 formation. Individual Pokémon transforms remain unchanged.
 const formationGroup=new THREE.Group();
-// v2.6: restore full model scale and spread the formation across the pitch.
+// v2.7: expand team spacing and shift the formation further left.
 // The group translation remains shared; small individual x adjustments keep
 // Pikachu near the centre-line alignment and move both Articuno further left.
 formationGroup.scale.setScalar(1.0);
-formationGroup.position.set(-0.65,0,0.15);
-DATA.forEach(m=>{
- if(m.name==="Pikachu") m.x+=0.65;
- if(m.name==="Articuno") m.x-=1.15;
-});
+formationGroup.position.set(-1.30,0,0.15);
+// v2.7: widen each team's line along its existing Pikachu-to-Articuno axis.
+// Pikachu advances away from Snorlax by one current Pikachu-Snorlax interval;
+// Charizard takes Pikachu's former position; Snorlax moves 25% toward it.
+for (const team of ["Red","Blue"]) {
+ const p=DATA.find(m=>m.team===team && m.name==="Pikachu");
+ const c=DATA.find(m=>m.team===team && m.name==="Charizard");
+ const n=DATA.find(m=>m.team===team && m.name==="Snorlax");
+ const oldP={x:p.x,z:p.z};
+ const dx=p.x-n.x, dz=p.z-n.z;
+ p.x+=dx; p.z+=dz;
+ c.x=oldP.x; c.z=oldP.z;
+ n.x+=(oldP.x-n.x)*0.25;
+ n.z+=(oldP.z-n.z)*0.25;
+}
+// Move Articuno about half a model-scale unit toward the front of the pitch.
+DATA.filter(m=>m.name==="Articuno").forEach(m=>{m.z+=0.5;});
 window.addEventListener('error',event=>{status.innerHTML='<strong>JavaScript error:</strong> '+(event.message||'Unknown browser error');});
 window.addEventListener('unhandledrejection',event=>{status.innerHTML='<strong>Loading error:</strong> '+(event.reason?.message||String(event.reason));});
 try{
