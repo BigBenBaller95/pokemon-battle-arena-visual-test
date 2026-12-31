@@ -51,20 +51,41 @@ const DATA=[
  {name:"Snorlax",team:"Blue",url:"./assets/models/Snorlax.glb",page:"",x:4.35,z:-1.88,yaw:5.3178,scale:1.15},
  {name:"Machamp",team:"Blue",url:"./assets/models/Machamp.glb",page:"",x:6.758,z:0.689,yaw:5.3178,scale:0.827},
  {name:"Articuno",team:"Blue",url:"./assets/models/Articuno.glb",page:"",x:8.42,z:3.42,yaw:5.3178,scale:0.4275}], arena=document.getElementById('arena'),canvas=document.getElementById('render'),status=document.getElementById('status');
-let renderer,scene,camera,clock,entries=[],paused=false;\n// Shared transform for the complete 5v5 formation. Individual Pokémon transforms remain unchanged.\nconst formationGroup=new THREE.Group();
+let renderer,scene,camera,clock,entries=[],paused=false;
+// Shared transform for the complete 5v5 formation. Individual Pokémon transforms remain unchanged.
+const formationGroup=new THREE.Group();
+window.addEventListener('error',event=>{status.innerHTML='<strong>JavaScript error:</strong> '+(event.message||'Unknown browser error');});
+window.addEventListener('unhandledrejection',event=>{status.innerHTML='<strong>Loading error:</strong> '+(event.reason?.message||String(event.reason));});
 try{
  renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(0x000000,0);
  scene=new THREE.Scene();
  // Orthographic camera gives stable, predictable placements over the stadium artwork.
  camera=new THREE.OrthographicCamera(-7.5,7.5,5.625,-5.625,.1,100);camera.position.set(0,11,14);camera.lookAt(0,0,0);
- scene.add(formationGroup);\n scene.add(new THREE.HemisphereLight(0xffffff,0x536b48,2.1));
+ scene.add(formationGroup);
+ scene.add(new THREE.HemisphereLight(0xffffff,0x536b48,2.1));
  const key=new THREE.DirectionalLight(0xfff0d7,3.0);key.position.set(-5,10,7);scene.add(key);
  const fill=new THREE.DirectionalLight(0xb7d8ff,1.5);fill.position.set(7,6,-8);scene.add(fill);
  const loader=new GLTFLoader();
  // Fetch each unique GLB only once. The two teams share the same five assets;
  // sequential downloads reduce mobile-browser contention and duplicate bandwidth.
- const modelPromises=new Map();let modelLoadQueue=Promise.resolve();
- function getModel(url){if(!modelPromises.has(url)){const request=modelLoadQueue.then(()=>loader.loadAsync(url));modelPromises.set(url,request);modelLoadQueue=request.catch(()=>{});}return modelPromises.get(url)}
+ const modelPromises=new Map();let modelLoadQueue=Promise.resolve(),activeModel='Waiting for first model';
+ function getModel(url){
+  if(!modelPromises.has(url)){
+   const request=modelLoadQueue.then(()=>new Promise((resolve,reject)=>{
+    activeModel=url.split('/').pop();
+    status.innerHTML=`<strong>Loading ${activeModel}</strong><br>Starting download… (90-second safety timeout)`;
+    let settled=false;
+    const timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error('Timed out after 90 seconds while loading '+activeModel));}},90000);
+    loader.load(url,
+     gltf=>{if(settled)return;settled=true;clearTimeout(timer);resolve(gltf);},
+     event=>{if(settled)return;const total=event.total||0;const loaded=event.loaded||0;const pct=total?Math.round(loaded/total*100):null;const loadedMB=(loaded/1048576).toFixed(1);const totalText=total?' / '+(total/1048576).toFixed(1)+' MB':'';status.innerHTML=`<strong>Downloading ${activeModel}</strong><br>${loadedMB}${totalText} ${pct===null?'download progress reported by browser':`(${pct}%)`}`;},
+     error=>{if(settled)return;settled=true;clearTimeout(timer);reject(new Error('Could not load '+activeModel+': '+(error?.message||String(error))));}
+    );
+   }));
+   modelPromises.set(url,request);modelLoadQueue=request.catch(()=>{});
+  }
+  return modelPromises.get(url);
+ }
  canvas.addEventListener('webglcontextlost',ev=>{ev.preventDefault();paused=true;status.textContent='The browser temporarily lost the 3D graphics context. Try reloading the page; the arena artwork remains available.';});
  canvas.addEventListener('webglcontextrestored',()=>{status.textContent='Graphics context restored. Reload if any models remain missing.';});
  function fit(root,m){const b=new THREE.Box3().setFromObject(root),s=b.getSize(new THREE.Vector3());const max=Math.max(s.x,s.y,s.z);const depthFactor=THREE.MathUtils.clamp(0.82 + (m.z * 0.055), 0.66, 1.18);
@@ -76,7 +97,7 @@ root.scale.setScalar((1.85/max)*(m.scale||1)*depthFactor*1.2075);const b2=new TH
   try{gltf=await getModel(modelUrl);break}catch(err){lastError=err;}
  }
  if(!gltf)throw lastError||new Error('No model URL could be loaded');e.gltf=gltf;e.clips=gltf.animations.map(a=>a.name||'Animation');e.mixer=new THREE.AnimationMixer(cloneSkinned(gltf.scene));const model=fit(e.mixer.getRoot(),m);model.position.set(m.x,0,m.z);model.rotation.y=m.yaw;model.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true}});formationGroup.add(model);cardFor(e);const idle=e.clips.findIndex(n=>/battle idle|idle/i.test(n));if(idle>=0)play(e,idle);updateStatus();}catch(err){console.error('Model load failed',m.name,err);e.error=String(err);const d=document.createElement('article');d.className='card';d.innerHTML=`<h2>${m.name} · ${m.team}</h2><small>Model failed to load. Check the browser console for the specific GLB/network error; the archive viewer remains available.</small><a href="${m.page}" target="_blank" rel="noopener" style="color:#9ed6ff;font-size:12px">Open interactive viewer ↗</a>`;document.getElementById('cards').appendChild(d);updateStatus()}}
- function updateStatus(){const ok=entries.filter(e=>e.gltf).length,failed=entries.filter(e=>e.error).length;status.innerHTML=`<strong>${ok} of ${DATA.length} Pokémon instances loaded.</strong> ${failed?failed+' model request(s) failed. Try the interactive archive viewers below.':'The five shared GLB assets and their embedded animation clips are available. Use the individual selectors or shared controls.'}`}
+ function updateStatus(){const ok=entries.filter(e=>e.gltf).length,failed=entries.filter(e=>e.error).length,pending=DATA.length-ok-failed;status.innerHTML=`<strong>${ok} of ${DATA.length} Pokémon instances loaded.</strong> ${pending?pending+' still pending. Current asset: '+activeModel+'.':failed?failed+' model request(s) failed; see the error details below.':'All models loaded. Use the individual selectors or shared controls.'}`}
  DATA.forEach(load);
  function resize(){const r=arena.getBoundingClientRect();renderer.setSize(r.width,r.height,false);const aspect=r.width/r.height;const h=aspect<1?14:11.25;camera.left=-h*aspect/2;camera.right=h*aspect/2;camera.top=h/2;camera.bottom=-h/2;camera.updateProjectionMatrix()}
  new ResizeObserver(resize).observe(arena);resize();clock=new THREE.Clock();
