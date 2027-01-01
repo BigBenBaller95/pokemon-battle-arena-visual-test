@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pokémon Battle Arena — Stadium Visual Experiment v3.6 — Side HP Bars</title>
+<title>Pokémon Battle Arena — Stadium Visual Experiment v3.7 — HP Bar Height Refinement</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#081521;color:#f4f7fa;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
 header{padding:13px 16px;background:#091521;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -250,7 +250,11 @@ root.scale.setScalar((1.85/max)*(m.scale||1)*depthFactor*1.2075);const b2=new TH
  e.hpSprite=makeHPDisplay(m,DATA.indexOf(m));// Keep HP displays beside, rather than above, each model so they do not cover faces or bodies.
  // Red-team bars sit to the left in the camera view; Blue-team bars sit to the right.
  const sideOffset=m.team==='Red'?-1.08:1.08;
- e.hpSprite.position.set(m.x+sideOffset,Math.max(.78,height*.56),m.z);formationGroup.add(e.hpSprite);
+ // v3.7: lift the side HP displays for the larger foreground models so
+ // perspective does not make their bars sit too low against the Pokémon.
+ const liftFraction=m.name==='Articuno'?(1/3):m.name==='Machamp'?(1/4):m.name==='Snorlax'?(1/6):0;
+ const hpBaseY=Math.max(.78,height*.56);
+ e.hpSprite.position.set(m.x+sideOffset,hpBaseY+height*liftFraction,m.z);formationGroup.add(e.hpSprite);
  cardFor(e);const idle=e.clips.findIndex(n=>/battle idle|idle/i.test(n));if(idle>=0)play(e,idle);updateStatus();}catch(err){console.error('Model load failed',m.name,err);e.error=String(err);const d=document.createElement('article');d.className='card';d.innerHTML=`<h2>${m.name} · ${m.team}</h2><small>Model failed to load. Check the browser console for the specific GLB/network error; the archive viewer remains available.</small><a href="${m.page}" target="_blank" rel="noopener" style="color:#9ed6ff;font-size:12px">Open interactive viewer ↗</a>`;document.getElementById('cards').appendChild(d);updateStatus()}}
  function updateStatus(){const ok=entries.filter(e=>e.gltf).length,failed=entries.filter(e=>e.error).length,pending=DATA.length-ok-failed;status.innerHTML=`<strong>${ok} of ${DATA.length} Pokémon instances loaded.</strong> ${pending?pending+' still pending. Current asset: '+activeModel+'.':failed?failed+' model request(s) failed; see the error details below.':'All models loaded. Use the animation controls, round selector and active-Pokémon selector. HP bars are illustrative.'}`}
  DATA.forEach(load);
