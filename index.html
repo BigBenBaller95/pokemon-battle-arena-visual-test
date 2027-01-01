@@ -75,7 +75,7 @@ for (const team of ["Red","Blue"]) {
 }
 // Move Articuno about half a model-scale unit toward the front of the pitch.
 DATA.filter(m=>m.name==="Articuno").forEach(m=>{m.z+=0.5;});
-// v2.8: rotate each team's line clockwise around its Snorlax anchor.
+// v2.9: rotate each team's line clockwise around its Snorlax anchor.
 // This swings Pikachu toward the right and Articuno toward the left.
 const teamLineRotation=THREE.MathUtils.degToRad(17);
 for (const team of ["Red","Blue"]) {
@@ -91,6 +91,31 @@ for (const team of ["Red","Blue"]) {
  pikachu.x+=(charizard.x-pikachu.x)*0.20;
  pikachu.z+=(charizard.z-pikachu.z)*0.20;
 }
+// v2.9 refinements requested from the latest screenshot.
+// Bring each Pikachu a further quarter of the remaining distance toward Charizard.
+for (const team of ["Red","Blue"]) {
+ const pikachu=DATA.find(m=>m.team===team && m.name==="Pikachu");
+ const charizard=DATA.find(m=>m.team===team && m.name==="Charizard");
+ pikachu.x+=(charizard.x-pikachu.x)*0.25;
+ pikachu.z+=(charizard.z-pikachu.z)*0.25;
+}
+// Move each Articuno forward, away from its own team, by a quarter of its model scale.
+for (const team of ["Red","Blue"]) {
+ const machamp=DATA.find(m=>m.team===team && m.name==="Machamp");
+ const articuno=DATA.find(m=>m.team===team && m.name==="Articuno");
+ const dx=articuno.x-machamp.x, dz=articuno.z-machamp.z;
+ const length=Math.hypot(dx,dz)||1;
+ const distance=0.25*articuno.scale;
+ articuno.x+=(dx/length)*distance;
+ articuno.z+=(dz/length)*distance;
+}
+// Shift the complete Red line farther onto the Red side of the arena.
+// The displacement is scaled to half of each Pokémon's model scale.
+DATA.filter(m=>m.team==="Red").forEach(m=>{m.x-=0.5*m.scale;});
+// Move Blue Articuno right by one third of the current horizontal gap between Articunos.
+const redArticuno=DATA.find(m=>m.team==="Red" && m.name==="Articuno");
+const blueArticuno=DATA.find(m=>m.team==="Blue" && m.name==="Articuno");
+blueArticuno.x+=Math.abs(blueArticuno.x-redArticuno.x)/3;
 window.addEventListener('error',event=>{status.innerHTML='<strong>JavaScript error:</strong> '+(event.message||'Unknown browser error');});
 window.addEventListener('unhandledrejection',event=>{status.innerHTML='<strong>Loading error:</strong> '+(event.reason?.message||String(event.reason));});
 try{
