@@ -252,7 +252,7 @@ root.scale.setScalar((1.85/max)*(m.scale||1)*depthFactor*1.2075);const b2=new TH
  const sideOffset=m.team==='Red'?-1.08:1.08;
  // v3.7: lift the side HP displays for the larger foreground models so
  // perspective does not make their bars sit too low against the Pokémon.
- const liftFraction=m.name==='Articuno'?(1/3):m.name==='Machamp'?(1/4):m.name==='Snorlax'?(1/6):0;
+ const liftFraction=m.name==='Articuno'?(2/3):m.name==='Machamp'?(1/4):m.name==='Snorlax'?(1/6):0;
  const hpBaseY=Math.max(.78,height*.56);
  e.hpSprite.position.set(m.x+sideOffset,hpBaseY+height*liftFraction,m.z);formationGroup.add(e.hpSprite);
  cardFor(e);const idle=e.clips.findIndex(n=>/battle idle|idle/i.test(n));if(idle>=0)play(e,idle);updateStatus();}catch(err){console.error('Model load failed',m.name,err);e.error=String(err);const d=document.createElement('article');d.className='card';d.innerHTML=`<h2>${m.name} · ${m.team}</h2><small>Model failed to load. Check the browser console for the specific GLB/network error; the archive viewer remains available.</small><a href="${m.page}" target="_blank" rel="noopener" style="color:#9ed6ff;font-size:12px">Open interactive viewer ↗</a>`;document.getElementById('cards').appendChild(d);updateStatus()}}
