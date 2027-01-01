@@ -116,6 +116,16 @@ DATA.filter(m=>m.team==="Red").forEach(m=>{m.x-=0.5*m.scale;});
 const redArticuno=DATA.find(m=>m.team==="Red" && m.name==="Articuno");
 const blueArticuno=DATA.find(m=>m.team==="Blue" && m.name==="Articuno");
 blueArticuno.x+=Math.abs(blueArticuno.x-redArticuno.x)/3;
+// v3.0 refinements: bring Blue Pikachu a quarter of the remaining distance
+// toward Blue Charizard, then rotate both Snorlax, Machamp and Articuno models
+// 5 degrees clockwise without changing their ground positions.
+const bluePikachu=DATA.find(m=>m.team==="Blue" && m.name==="Pikachu");
+const blueCharizard=DATA.find(m=>m.team==="Blue" && m.name==="Charizard");
+bluePikachu.x+=(blueCharizard.x-bluePikachu.x)*0.25;
+bluePikachu.z+=(blueCharizard.z-bluePikachu.z)*0.25;
+const smallFacingTurn=THREE.MathUtils.degToRad(5);
+DATA.filter(m=>["Snorlax","Machamp","Articuno"].includes(m.name))
+    .forEach(m=>{m.yaw+=smallFacingTurn;});
 window.addEventListener('error',event=>{status.innerHTML='<strong>JavaScript error:</strong> '+(event.message||'Unknown browser error');});
 window.addEventListener('unhandledrejection',event=>{status.innerHTML='<strong>Loading error:</strong> '+(event.reason?.message||String(event.reason));});
 try{
