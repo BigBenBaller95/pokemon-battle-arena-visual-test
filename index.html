@@ -116,17 +116,19 @@ DATA.filter(m=>m.team==="Red").forEach(m=>{m.x-=0.5*m.scale;});
 const redArticuno=DATA.find(m=>m.team==="Red" && m.name==="Articuno");
 const blueArticuno=DATA.find(m=>m.team==="Blue" && m.name==="Articuno");
 blueArticuno.x+=Math.abs(blueArticuno.x-redArticuno.x)/3;
-// v3.1 refinements: retain the Blue Pikachu position from v3.0 and
-// add the requested clockwise facing adjustments without changing positions.
-// These are additional turns relative to v3.0: Snorlax +5°, Machamp +10°,
-// Articuno +15° (applied equally to both teams).
+// v3.1 refinements: bring Blue Pikachu a quarter of the remaining distance
+// toward Blue Charizard, then rotate both Snorlax, Machamp and Articuno models
+// additional clockwise facing adjustments without changing ground positions:
 const bluePikachu=DATA.find(m=>m.team==="Blue" && m.name==="Pikachu");
 const blueCharizard=DATA.find(m=>m.team==="Blue" && m.name==="Charizard");
 bluePikachu.x+=(blueCharizard.x-bluePikachu.x)*0.25;
 bluePikachu.z+=(blueCharizard.z-bluePikachu.z)*0.25;
-const facingTurnBySpecies={Snorlax:5, Machamp:10, Articuno:15};
-DATA.filter(m=>Object.prototype.hasOwnProperty.call(facingTurnBySpecies,m.name))
-    .forEach(m=>{m.yaw+=THREE.MathUtils.degToRad(facingTurnBySpecies[m.name]);});
+const facingTurn=THREE.MathUtils.degToRad;
+// v3.2: reverse the previous clockwise turn and apply the same turn
+// in the opposite direction. Relative to v3.0, net changes are -5, -10, -15.
+DATA.filter(m=>m.name==="Snorlax").forEach(m=>{m.yaw-=facingTurn(10);});
+DATA.filter(m=>m.name==="Machamp").forEach(m=>{m.yaw-=facingTurn(20);});
+DATA.filter(m=>m.name==="Articuno").forEach(m=>{m.yaw-=facingTurn(30);});
 window.addEventListener('error',event=>{status.innerHTML='<strong>JavaScript error:</strong> '+(event.message||'Unknown browser error');});
 window.addEventListener('unhandledrejection',event=>{status.innerHTML='<strong>Loading error:</strong> '+(event.reason?.message||String(event.reason));});
 try{
