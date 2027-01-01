@@ -129,6 +129,8 @@ const facingTurn=THREE.MathUtils.degToRad;
 DATA.filter(m=>m.name==="Snorlax").forEach(m=>{m.yaw-=facingTurn(10);});
 DATA.filter(m=>m.name==="Machamp").forEach(m=>{m.yaw-=facingTurn(20);});
 DATA.filter(m=>m.name==="Articuno").forEach(m=>{m.yaw-=facingTurn(30);});
+// v3.3: Articuno only, return 5 degrees toward the previous facing direction.
+DATA.filter(m=>m.name==="Articuno").forEach(m=>{m.yaw+=facingTurn(5);});
 window.addEventListener('error',event=>{status.innerHTML='<strong>JavaScript error:</strong> '+(event.message||'Unknown browser error');});
 window.addEventListener('unhandledrejection',event=>{status.innerHTML='<strong>Loading error:</strong> '+(event.reason?.message||String(event.reason));});
 try{
