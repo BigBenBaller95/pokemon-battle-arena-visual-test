@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pokémon Battle Arena — Stadium Visual Experiment v3.9 — Formation Rotation Test</title>
+<title>Pokémon Battle Arena — Stadium Visual Experiment v4.1 — Formation and Loading Fix</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#081521;color:#f4f7fa;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
 header{padding:13px 16px;background:#091521;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -131,6 +131,19 @@ DATA.filter(m=>m.name==="Machamp").forEach(m=>{m.yaw-=facingTurn(20);});
 DATA.filter(m=>m.name==="Articuno").forEach(m=>{m.yaw-=facingTurn(30);});
 // v3.3: Articuno only, return 5 degrees toward the previous facing direction.
 DATA.filter(m=>m.name==="Articuno").forEach(m=>{m.yaw+=facingTurn(5);});
+
+// v4.0: stable team membership and board slots captured from the tuned baseline.
+// Keep these shared structures on window so every async model-load callback
+// and every UI handler resolves the same definitions.
+window.TEAM_MEMBERS = {
+ Red: DATA.filter(m=>m.team==='Red'),
+ Blue: DATA.filter(m=>m.team==='Blue')
+};
+window.BOARD_SLOTS = {
+ Red: window.TEAM_MEMBERS.Red.map(m=>({x:m.x,z:m.z})),
+ Blue: window.TEAM_MEMBERS.Blue.map(m=>({x:m.x,z:m.z}))
+};
+
 window.addEventListener('error',event=>{status.innerHTML='<strong>JavaScript error:</strong> '+(event.message||'Unknown browser error');});
 window.addEventListener('unhandledrejection',event=>{status.innerHTML='<strong>Loading error:</strong> '+(event.reason?.message||String(event.reason));});
 try{
@@ -193,7 +206,7 @@ try{
  const activeSelect=document.getElementById('activePokemon');
  DATA.forEach((m,i)=>{const o=document.createElement('option');o.value=m.team+'|'+m.name;o.textContent=m.team+' · '+m.name;activeSelect.appendChild(o)});
  activeSelect.value=activeId;
- function setActivePokemon(id){activeId=id;activeSelect.value=id;const e=entries.find(x=>x.team+'|'+x.name===id);const m=DATA.find(x=>x.team+'|'+x.name===id);const pos=e?.model?.position||m;if(pos)activeRing.position.set(pos.x,.105,pos.z)}
+ function setActivePokemon(id){activeId=id;if(activeSelect)activeSelect.value=id;const e=entries.find(x=>x.team+'|'+x.name===id);const m=DATA.find(x=>x.team+'|'+x.name===id);const pos=e?.model?.position||m;if(pos)activeRing.position.set(pos.x,.105,pos.z)}
  activeSelect.onchange=()=>setActivePokemon(activeSelect.value);
  setActivePokemon(activeId);
  // Formation 1 is the original. In rotations A and B, Red moves one/two slots forward
@@ -202,25 +215,24 @@ try{
  function applyFormation(step){
   currentFormation=step;
   for(const team of ['Red','Blue']){
-   const members=TEAM_MEMBERS[team],slots=BOARD_SLOTS[team],direction=team==='Red'?1:-1;
+   const members=window.TEAM_MEMBERS[team],slots=window.BOARD_SLOTS[team],direction=team==='Red'?1:-1;
    members.forEach((pokemon,memberIndex)=>{
     const slotIndex=((memberIndex-direction*step)%5+5)%5;
     const slot=slots[slotIndex];
     const entry=entries.find(e=>e.team===team&&e.name===pokemon.name);
     if(entry?.model)entry.model.position.set(slot.x,0,slot.z);
    });
-   // Board-fixed HP labels update to show the Pokémon currently occupying each slot.
    slots.forEach((slot,slotIndex)=>{
     const memberIndex=(slotIndex+direction*step+5)%5;
     const occupant=members[memberIndex];
-    const entry=entries.find(e=>e.team===team&&e.name===occupant.name);
     const barEntry=entries.find(e=>e.team===team&&e.slotIndex===slotIndex);
-    if(barEntry?.hpSprite)barEntry.hpSprite.userData.paint(occupant.name);
+    const occupantIndex=DATA.indexOf(occupant);
+    if(barEntry?.hpSprite)barEntry.hpSprite.userData.paint?.(occupant.name,demoHP[occupantIndex]);
    });
   }
   const active=entries.find(e=>e.team+'|'+e.name===activeId);
   if(active?.model){const pos=active.model.position;activeRing.position.set(pos.x,.105,pos.z)}
-  [0,1,2].forEach(i=>{const b=document.getElementById('formation'+i);b.classList.toggle('active',i===step);b.setAttribute('aria-pressed',String(i===step))});
+  [0,1,2].forEach(i=>{const b=document.getElementById('formation'+i);if(b){b.classList.toggle('active',i===step);b.setAttribute('aria-pressed',String(i===step))}});
  }
  [0,1,2].forEach(i=>document.getElementById('formation'+i).onclick=()=>applyFormation(i));
  function makeHPDisplay(m,index){
@@ -228,13 +240,13 @@ try{
   const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;
   const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false}));
   sprite.scale.set(1.30,.385,1);sprite.renderOrder=10;
-  function paint(displayName=m.name){
+  function paint(displayName=m.name,displayValue=value){
    ctx.clearRect(0,0,w,h);ctx.fillStyle='rgba(5,16,26,.84)';ctx.beginPath();ctx.roundRect(3,3,w-6,h-6,13);ctx.fill();
    ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2;ctx.stroke();
    ctx.font='bold 23px system-ui';ctx.fillStyle='#fff';ctx.textAlign='left';ctx.fillText(displayName,15,29);
-   ctx.textAlign='right';ctx.font='bold 20px system-ui';ctx.fillText(value+'/100',w-15,29);
+   ctx.textAlign='right';ctx.font='bold 20px system-ui';ctx.fillText(displayValue+'/100',w-15,29);
    ctx.fillStyle='rgba(255,255,255,.22)';ctx.beginPath();ctx.roundRect(14,43,w-28,17,8);ctx.fill();
-   const col=value<=30?'#ef5350':value<=60?'#f2c94c':'#62d58a';ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(14,43,(w-28)*value/100,17,8);ctx.fill();texture.needsUpdate=true;
+   const col=displayValue<=30?'#ef5350':displayValue<=60?'#f2c94c':'#62d58a';ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(14,43,(w-28)*displayValue/100,17,8);ctx.fill();texture.needsUpdate=true;
   }
   paint();sprite.userData.paint=paint;sprite.userData.value=value;return sprite;
  }
@@ -267,7 +279,7 @@ try{
  function fit(root,m){const b=new THREE.Box3().setFromObject(root),s=b.getSize(new THREE.Vector3());const max=Math.max(s.x,s.y,s.z);const depthFactor=THREE.MathUtils.clamp(0.82 + (m.z * 0.055), 0.66, 1.18);
 root.scale.setScalar((1.85/max)*(m.scale||1)*depthFactor*1.2075);const b2=new THREE.Box3().setFromObject(root);root.position.y-=b2.min.y;return root}
  function cardFor(e){const d=document.createElement('article');d.className='card';d.innerHTML=`<h2>${e.name} · ${e.team}</h2><small>${e.clips.length} embedded animations · model loaded</small><select aria-label="${e.name} animation"></select>`;const sel=d.querySelector('select');e.clips.forEach((n,i)=>{const o=document.createElement('option');o.value=i;o.textContent=n;sel.appendChild(o)});sel.onchange=()=>play(e,+sel.value);document.getElementById('cards').appendChild(d);e.select=sel}
- function play(e,i){if(!e.mixer||!e.gltf.animations[i])return;e.mixer.stopAllAction();e.action=e.mixer.clipAction(e.gltf.animations[i]);e.action.reset().play();e.select.value=String(i)}
+ function play(e,i){if(!e.mixer||!e.gltf.animations[i])return;e.mixer.stopAllAction();e.action=e.mixer.clipAction(e.gltf.animations[i]);e.action.reset().play();if(e.select)e.select.value=String(i)}
  async function load(m){const e={name:m.name,team:m.team,clips:[]};entries.push(e);try{let gltf,lastError;
  for(const modelUrl of (m.urls||[m.url])){
   try{gltf=await getModel(modelUrl);break}catch(err){lastError=err;}
@@ -280,10 +292,10 @@ root.scale.setScalar((1.85/max)*(m.scale||1)*depthFactor*1.2075);const b2=new TH
  // Preserve the visually tuned per-slot vertical positions from v3.8.
  const liftFraction=m.name==='Articuno'?(2/3):m.name==='Machamp'?(1/4):m.name==='Snorlax'?(1/6):0;
  const hpBaseY=Math.max(.78,height*.56);
- e.slotIndex=TEAM_MEMBERS[m.team].indexOf(m);
- e.hpSprite.position.set(BOARD_SLOTS[m.team][e.slotIndex].x+sideOffset,hpBaseY+height*liftFraction,BOARD_SLOTS[m.team][e.slotIndex].z);formationGroup.add(e.hpSprite);
- cardFor(e);applyFormation(currentFormation);const idle=e.clips.findIndex(n=>/battle idle|idle/i.test(n));if(idle>=0)play(e,idle);updateStatus();}catch(err){console.error('Model load failed',m.name,err);e.error=String(err);const d=document.createElement('article');d.className='card';d.innerHTML=`<h2>${m.name} · ${m.team}</h2><small>Model failed to load. Check the browser console for the specific GLB/network error; the archive viewer remains available.</small><a href="${m.page}" target="_blank" rel="noopener" style="color:#9ed6ff;font-size:12px">Open interactive viewer ↗</a>`;document.getElementById('cards').appendChild(d);updateStatus()}}
- function updateStatus(){const ok=entries.filter(e=>e.gltf).length,failed=entries.filter(e=>e.error).length,pending=DATA.length-ok-failed;status.innerHTML=`<strong>${ok} of ${DATA.length} Pokémon instances loaded.</strong> ${pending?pending+' still pending. Current asset: '+activeModel+'.':failed?failed+' model request(s) failed; see the error details below.':'All models loaded. Use the formation controls to test three pairings; HP bars remain fixed to board positions and are illustrative.'}`}
+ e.slotIndex=window.TEAM_MEMBERS[m.team].indexOf(m);
+ e.hpSprite.position.set(window.BOARD_SLOTS[m.team][e.slotIndex].x+sideOffset,hpBaseY+height*liftFraction,window.BOARD_SLOTS[m.team][e.slotIndex].z);formationGroup.add(e.hpSprite);
+ cardFor(e);applyFormation(currentFormation);if(e.team+'|'+e.name===activeId)setActivePokemon(activeId);const idle=e.clips.findIndex(n=>/battle idle|idle/i.test(n));if(idle>=0)play(e,idle);updateStatus();}catch(err){console.error('Model load failed',m.name,err);e.error=String(err);const d=document.createElement('article');d.className='card';d.innerHTML=`<h2>${m.name} · ${m.team}</h2><small>Model failed to load. Check the browser console for the specific GLB/network error; the archive viewer remains available.</small><a href="${m.page}" target="_blank" rel="noopener" style="color:#9ed6ff;font-size:12px">Open interactive viewer ↗</a>`;document.getElementById('cards').appendChild(d);updateStatus()}}
+ function updateStatus(){const ok=entries.filter(e=>e.gltf).length,failed=entries.filter(e=>e.error).length,pending=DATA.length-ok-failed;status.innerHTML=`<strong>${ok} of ${DATA.length} Pokémon instances loaded.</strong> ${pending?pending+' still pending. Current asset: '+activeModel+'.':failed?failed+' model request(s) failed; see the error details below.':'All models loaded. Use the formation controls to test three formations; HP bars remain fixed to board positions and are illustrative.'}`}
  DATA.forEach(load);
  function resize(){const r=arena.getBoundingClientRect();renderer.setSize(r.width,r.height,false);const aspect=r.width/r.height;const h=aspect<1?14:11.25;camera.left=-h*aspect/2;camera.right=h*aspect/2;camera.top=h/2;camera.bottom=-h/2;camera.updateProjectionMatrix()}
  new ResizeObserver(resize).observe(arena);resize();clock=new THREE.Clock();
